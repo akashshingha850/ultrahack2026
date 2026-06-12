@@ -276,7 +276,7 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.DEBUG,
                         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 
-    import mav as _mav
+    import codebase.mav as _mav
 
     with open("config.yaml") as f:
         cfg = yaml.safe_load(f)

@@ -23,8 +23,8 @@ import yaml
 from ultralytics import YOLO
 from ultralytics.utils import LOGGER as _yolo_logger
 
-import guide      # visualize() only — its model is lazy, so no second engine loads
-import publish
+import codebase.guide as guide      # visualize() only — its model is lazy, so no second engine loads
+import codebase.publish as publish
 
 # Silence ultralytics' own logger so all output goes through ours
 _yolo_logger.setLevel(logging.WARNING)

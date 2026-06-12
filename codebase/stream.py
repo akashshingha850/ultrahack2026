@@ -26,8 +26,8 @@ import yaml
 # guide provides detect()/visualize() with our frame-centre + bottom-centre-of-
 # smoke markers; publish handles the ffmpeg → MediaMTX pipe. Shared with the
 # live mission pipeline (detection.py) so this standalone tool stays in sync.
-import guide
-import publish
+import codebase.guide as guide
+import codebase.publish as publish
 
 logging.basicConfig(
     level=logging.INFO,

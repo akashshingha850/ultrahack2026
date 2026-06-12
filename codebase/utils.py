@@ -44,16 +44,17 @@ def setup_logging(cfg: dict) -> None:
 # ---------------------------------------------------------------------------
 
 def wait_for_guided(vehicle) -> None:
-    """Block until the vehicle is in GUIDED mode — the mission go-signal. The
-    pilot selects GUIDED; the code only checks, it never arms the motors itself.
-    Arm state is intentionally ignored: GUIDED alone starts the mission."""
-    import mav
+    """Block until the vehicle is BOTH in GUIDED mode AND armed — the mission
+    go-signal. The pilot arms and selects GUIDED; the code only checks, it never
+    arms the motors itself."""
+    import codebase.mav as mav
     while True:
-        mode = mav.get_mode(vehicle)
-        if mode == "GUIDED":
-            log.info("GUIDED confirmed — mission go")
+        mode  = mav.get_mode(vehicle)
+        armed = mav._is_armed(vehicle)
+        if mode == "GUIDED" and armed:
+            log.info("GUIDED + armed confirmed — mission go")
             return
-        log.info("Waiting for GUIDED (mode=%s)…", mode)
+        log.info("Waiting for GUIDED + armed (mode=%s, armed=%s)…", mode, armed)
 
 
 def climb_to(vehicle, altitude: float, tol: float = 0.4, timeout: float = 25.0,
@@ -66,7 +67,7 @@ def climb_to(vehicle, altitude: float, tol: float = 0.4, timeout: float = 25.0,
     Detection has priority over the climb: if *target_found* becomes set partway
     up, the ascent is abandoned immediately so we can start moving closer instead
     of wasting altitude. The drone only keeps climbing while nothing is in view."""
-    import mav
+    import codebase.mav as mav
     target_down = -abs(altitude)
     start = mav.get_local_position(vehicle)
     log.info("Climbing to scan altitude %.1f m (currently %.1f m)…",
@@ -112,7 +113,7 @@ def dash_forward(vehicle, lidar, target_found: threading.Event, cfg: dict,
 
     Returns True if the target was found during the dash.
     """
-    import mav
+    import codebase.mav as mav
 
     flight_cfg  = cfg.get("flight", {})
     exp_cfg     = cfg.get("exploration", {})
@@ -205,8 +206,8 @@ def collect_spin_profile(vehicle, lidar, spin_duration: float = 20.0,
     snapshots share the same reference (yaw=0 at arming = EKF North).
     Returns (profile[360] with np.inf where no reading, target_bearing_deg | None).
     """
-    import detection
-    import mav
+    import codebase.detection as detection
+    import codebase.mav as mav
     profiles = []
     spin_start  = time.time()
     accumulated = 0.0           # total absolute yaw swept (deg)
@@ -305,7 +306,7 @@ def open_path_explore(vehicle, lidar, target_found: threading.Event, cfg: dict,
 
     Returns True if the target was confirmed.
     """
-    import mav
+    import codebase.mav as mav
 
     flight_cfg  = cfg.get("flight", {})
     exp_cfg     = cfg.get("exploration", {})
@@ -490,8 +491,8 @@ def approach_target(vehicle, lidar, target_found: threading.Event, cfg: dict,
     Returns True if it stopped close enough (or the budget elapsed with the
     target still in view), False if the target stayed lost and recovery failed.
     """
-    import detection
-    import mav
+    import codebase.detection as detection
+    import codebase.mav as mav
 
     ap = cfg.get("approach", {})
     stop_frac   = ap.get("stop_bbox_frac", 0.15)    # halt when the bbox fills this fraction of frame
@@ -674,7 +675,7 @@ def orbital_scan(vehicle, lidar, target_found: threading.Event, cfg: dict) -> bo
 
     Returns True once the orbit completes.
     """
-    import mav
+    import codebase.mav as mav
 
     orb = cfg.get("orbit", {})
     radius      = orb.get("radius_m", 6.0)            # orbit radius around the block (m)

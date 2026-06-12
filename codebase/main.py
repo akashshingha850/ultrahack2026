@@ -29,12 +29,12 @@ import threading
 import time
 import yaml
 
-import mav
-import detection
-import siyi
-import lidar as lidar_module
-import proximity_check
-from utils import (
+import codebase.mav as mav
+import codebase.detection as detection
+import codebase.siyi as siyi
+import codebase.lidar as lidar_module
+import codebase.proximity_check as proximity_check
+from codebase.utils import (
     setup_logging, wait_for_guided, dash_forward, collect_spin_profile,
     open_path_explore, approach_target, orbital_scan,
 )
